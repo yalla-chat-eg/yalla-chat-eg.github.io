@@ -259,7 +259,7 @@
     if (!state.user) return origHome(ctx);
     const me = state.profile || {};
     const [profR, frR] = await Promise.all([
-      sb.from('profiles').select('id,username,display_name,avatar_url,last_seen,role,title,priority_until,verified_until').is('deactivated_at', null).neq('visibility', 'nobody').order('last_seen', { ascending: false }).limit(60),
+      sb.from('profiles').select('id,username,display_name,avatar_url,last_seen,role,title,priority_until,verified_until').is('deactivated_at', null).eq('is_guest', false).neq('visibility', 'nobody').order('last_seen', { ascending: false }).limit(60),
       sb.from('friendships').select('requester_id,addressee_id').eq('status', 'accepted').or('requester_id.eq.' + uid() + ',addressee_id.eq.' + uid())
     ]);
     const people = (profR.data || []).slice().sort((a, b) => {
