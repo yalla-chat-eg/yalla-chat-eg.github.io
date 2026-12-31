@@ -505,7 +505,9 @@
     const renderMsg = (m) => {
       const mine = m.user_id === state.user.id;
       const who = m.profile || {};
-      return '<div class="msg ' + (mine ? 'mine' : '') + '" data-id="' + m.id + '">' + avatarHtml(who, 'sm') +
+      const av = avatarHtml(who, 'sm');
+      const avWrapped = mine && nameColorOf(m.user_id) ? '<span class="me-ring" style="border-color:' + nameColorOf(m.user_id) + '">' + av + '</span>' : av;
+      return '<div class="msg ' + (mine ? 'mine' : '') + '" data-id="' + m.id + '">' + avWrapped +
         '<div class="msg-col"><div class="bubble">' + (!mine ? '<div class="who"' + nameStyle(m.user_id) + '>' + esc(who.display_name || who.username || 'عضو') +
           (who.verified_until && new Date(who.verified_until) > new Date() ? '<span class="p5-vtick">✔</span>' : '') +
           (who.title ? '<span class="p5-ttick">' + esc(who.title) + '</span>' : '') + '</div>' : '') + esc(m.body) + '</div>' +

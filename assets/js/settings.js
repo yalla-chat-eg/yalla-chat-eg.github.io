@@ -186,33 +186,79 @@
   R.routes['settings-media'] = async () => {
     if (!uid()) { location.hash = '#/login'; return; }
     const p = me();
-    v().innerHTML = '<div class="p5 st">' + head('الصورة والغلاف') +
-      '<div class="st-card pad">' +
-        '<div class="st-rowline"><span>صورة رمزية</span><div class="st-avatar">' + (p.avatar_url ? '<img src="' + esc(p.avatar_url) + '">' : esc((p.display_name || '?')[0])) + '</div></div>' +
-        '<label class="st-upload">اختيار صورة<input type="file" accept="image/*" id="stAv" hidden></label>' +
-        '<div class="st-coverset"><span>الغلاف</span><div class="st-coverprev"' + (p.cover_url ? ' style="background-image:url(' + esc(p.cover_url) + ')"' : '') + '></div></div>' +
-        '<label class="st-upload">اختيار صورة<input type="file" accept="image/*" id="stCover" hidden></label>' +
-        '<label class="st-toggle"><input type="checkbox" id="stCoverOff"' + (!p.cover_url ? ' checked' : '') + '><span>إزالة صورة الغلاف</span></label>' +
-      '</div>' + save('stSaveMedia') + '</div>';
+    const cam = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.6-2h6.8L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.2"/></svg>';
+    const imgIco = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M4 18l5-5 4 4 3-3 4 4"/></svg>';
+    const avInner = p.avatar_url
+      ? '<img src="' + esc(p.avatar_url) + '" alt="">'
+      : esc((p.display_name || p.username || '?')[0]);
+    v().innerHTML = '<div class="p5 st stm">' + head('الصورة والغلاف') +
+      '<div class="stm-iconrow"><span class="stm-ic">' + imgIco + '</span><span class="stm-label">صورة الملف والغلاف والخلفية</span></div>' +
+      '<div class="stm-card">' +
+        '<button class="stm-collapse" id="stmToggle" aria-expanded="true"><span>اختر صورة رمزية</span><span class="stm-chev">‹</span></button>' +
+        '<div class="stm-body" id="stmBody">' +
+          '<div class="stm-avrow">' +
+            '<label class="stm-pill">' + cam + '<span>اختيار صورة</span><input type="file" accept="image/*,.gif,.webp" id="stAv" hidden></label>' +
+            '<div class="stm-av" id="stmAvPrev">' + avInner + '</div>' +
+          '</div>' +
+          '<div class="stm-caption">الصورة الرمزية المخصصة</div>' +
+        '</div>' +
+        '<div class="stm-coverblock">' +
+          '<div class="stm-cover' + (p.cover_url ? ' has' : '') + '" id="stmCoverPrev"' + (p.cover_url ? ' style="background-image:url(' + esc(p.cover_url) + ')"' : '') + '></div>' +
+          '<div class="stm-crow">' +
+            '<span class="stm-caption2">صورة الغلاف</span>' +
+            '<label class="stm-pill">' + cam + '<span>اختيار صورة</span><input type="file" accept="image/*,.gif,.webp" id="stCover" hidden></label>' +
+          '</div>' +
+        '</div>' +
+        '<div class="stm-toggleRow">' +
+          '<div class="stm-ttext">إزالة صورة الغلاف<span>العودة إلى الغلاف الافتراضي</span></div>' +
+          '<label class="stm-switch"><input type="checkbox" id="stCoverOff"' + (!p.cover_url ? ' checked' : '') + '><span class="stm-track"></span></label>' +
+        '</div>' +
+      '</div>' +
+      '<button class="st-save" id="stSaveMedia">حفظ التغييرات</button></div>';
 
+    const MAX = 8 * 1024 * 1024;
+    const OK = ['image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/avif'];
     const upload = async (file, kind) => {
-      const path = uid() + '/' + kind + '-' + Date.now() + '.' + (file.name.split('.').pop() || 'jpg');
+      if (!file) return;
+      if (OK.indexOf(file.type) < 0) return toast('الملف لازم يكون صورة: JPG أو PNG أو GIF أو WebP', 'err');
+      if (file.size > MAX) return toast('حجم الصورة كبير. أقصى حجم 8 ميجا', 'err');
+      const ext = (file.name.split('.').pop() || 'img').toLowerCase();
+      const path = uid() + '/' + kind + '-' + Date.now() + '.' + ext;
       const up = await sb.storage.from('avatars').upload(path, file, { upsert: true, contentType: file.type });
-      if (up.error) return toast(up.error.message, 'err');
+      if (up.error) return toast('مش قادر أرفع الصورة دلوقتي، جرّب تاني', 'err');
       const { data } = sb.storage.from('avatars').getPublicUrl(path);
       const patch = kind === 'avatar' ? { avatar_url: data.publicUrl } : { cover_url: data.publicUrl };
       const r = await sb.from('profiles').update(patch).eq('id', uid());
-      if (r.error) return toast(r.error.message, 'err');
-      toast('اتحفظت ✅', 'ok');
-      R.render();
+      if (r.error) return toast('مش قادر أحفظ الصورة، جرّب تاني', 'err');
+      if (kind === 'avatar') {
+        const el = document.getElementById('stmAvPrev');
+        if (el) el.innerHTML = '<img src="' + esc(data.publicUrl) + '" alt="">';
+      } else {
+        const el = document.getElementById('stmCoverPrev');
+        if (el) { el.style.backgroundImage = 'url(' + data.publicUrl + ')'; el.classList.add('has'); }
+        const off = document.getElementById('stCoverOff');
+        if (off) off.checked = false;
+      }
+      if (window.YCAuth && YCAuth.loadProfile) { try { await YCAuth.loadProfile(); } catch (e) {} }
+      toast(kind === 'avatar' ? 'الصورة الرمزية اتغيرت ✅' : 'صورة الغلاف اتغيرت ✅', 'ok');
     };
     document.getElementById('stAv').onchange = (e) => { if (e.target.files[0]) upload(e.target.files[0], 'avatar'); };
     document.getElementById('stCover').onchange = (e) => { if (e.target.files[0]) upload(e.target.files[0], 'cover'); };
+    document.getElementById('stmToggle').onclick = () => {
+      const b = document.getElementById('stmBody');
+      const open = b.style.display !== 'none';
+      b.style.display = open ? 'none' : '';
+      document.getElementById('stmToggle').setAttribute('aria-expanded', String(!open));
+      document.getElementById('stmToggle').classList.toggle('closed', open);
+    };
     document.getElementById('stSaveMedia').onclick = async () => {
       if (document.getElementById('stCoverOff').checked) {
         const r = await sb.from('profiles').update({ cover_url: null }).eq('id', uid());
-        if (r.error) return toast(r.error.message, 'err');
+        if (r.error) return toast('مش قادر أشيل الغلاف، جرّب تاني', 'err');
+        if (window.YCAuth && YCAuth.loadProfile) { try { await YCAuth.loadProfile(); } catch (e) {} }
         toast('رجعت للغلاف الافتراضي', 'ok');
+      } else {
+        toast('اتحفظت التغييرات ✅', 'ok');
       }
       location.hash = '#/settings';
     };
