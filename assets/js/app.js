@@ -204,7 +204,8 @@
     } catch (e) { need.forEach((id) => nameColors.set(id, null)); }
   }
   const nameStyle = (id) => { const v = nameColors.get(id); return v && v.color ? ' style="color:' + v.color + '"' : ''; };
-  window.YCNames = { load: loadNameColors, style: nameStyle, clear: () => nameColors.clear() };
+  const nameColorOf = (id) => { const v = nameColors.get(id); return (v && v.color) || ''; };
+  window.YCNames = { load: loadNameColors, style: nameStyle, color: nameColorOf, clear: () => nameColors.clear() };
 
   /* ---------- header wiring ---------- */
   function wireChrome() {
