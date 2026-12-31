@@ -252,56 +252,59 @@
     if (p && p.avatar_url) return '<span class="avatar ' + (cls || '') + '"><img src="' + esc(p.avatar_url) + '" alt=""></span>';
     return '<span class="avatar ' + (cls || '') + '">' + esc(initials(n)) + '</span>';
   };
+  const X_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  const BOLT_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5z"/></svg>';
   const authPanelHtml = (tab) => {
     tab = tab || 'login';
     return '' +
-      '<div class="card" id="authPanel">' +
-        '<div class="auth-tabs">' +
+      '<div class="auth-screen" id="authPanel">' +
+        '<button class="au-x" id="authClose" aria-label="إغلاق">' + X_SVG + '</button>' +
+        '<div class="au-guest">' +
+          '<div class="au-guest-t"><span class="au-bolt">' + BOLT_SVG + '</span>' + t('guest.title') + '</div>' +
+          '<button class="au-guest-btn" id="guestBtn">الدخول كضيف</button>' +
+        '</div>' +
+        '<div class="au-welcome"><h1>مرحباً بك</h1>' +
+          '<p>سجل دخولك أو اعمل حساب جديد عشان تفتح الغرف والرسايل والمتجر وكل حاجة.</p></div>' +
+        '<div class="au-seg" id="authTabs">' +
           '<button data-tab="login" class="' + (tab === 'login' ? 'active' : '') + '">' + t('auth.login') + '</button>' +
           '<button data-tab="register" class="' + (tab === 'register' ? 'active' : '') + '">' + t('auth.register') + '</button>' +
-          '<button data-tab="guest" class="' + (tab === 'guest' ? 'active' : '') + '">' + t('auth.guest') + '</button>' +
         '</div>' +
         '<div id="authBody"></div>' +
       '</div>';
   };
   const loginFormHtml = () => '' +
     '<div class="form-msg" id="authMsg"></div>' +
-    '<label class="field"><span>' + t('auth.email') + '</span><input class="input" id="liId" autocomplete="username" placeholder="name@mail.com"></label>' +
-    '<label class="field"><span>' + t('auth.password') + '</span><input class="input" id="liPw" type="password" autocomplete="current-password" placeholder="••••••••"></label>' +
-    '<div class="row" style="justify-content:space-between;margin-bottom:12px">' +
-      '<label class="check"><input type="checkbox" id="liRemember" checked>' + t('auth.remember') + '</label>' +
-      '<button class="small muted" id="forgotBtn" style="text-decoration:underline">' + t('auth.forgot') + '</button>' +
-    '</div>' +
-    '<button class="btn btn-primary btn-block" id="loginBtn">' + t('auth.login') + '</button>';
+    '<label class="au-field"><span>' + t('auth.email') + ' / ' + t('auth.username') + ' <b class="req">*</b></span>' +
+      '<input class="input" id="liId" autocomplete="username" placeholder="name@mail.com"></label>' +
+    '<label class="au-field"><span>' + t('auth.password') + ' <b class="req">*</b></span>' +
+      '<input class="input" id="liPw" type="password" autocomplete="current-password" placeholder="••••••••"></label>' +
+    '<label class="au-check"><input type="checkbox" id="liRemember" checked><span>' + t('auth.remember') + '</span></label>' +
+    '<button class="btn au-submit" id="loginBtn">' + t('auth.login') + '</button>' +
+    '<button class="au-link" id="forgotBtn">' + t('auth.forgot') + '</button>';
   const registerFormHtml = () => '' +
     '<div class="form-msg" id="authMsg"></div>' +
-    '<label class="field"><span>' + t('auth.username') + '</span><input class="input" id="rgUser" placeholder="ahmed_92"></label>' +
-    '<label class="field"><span>الإيميل</span><input class="input" id="rgEmail" type="email" placeholder="name@mail.com"></label>' +
-    '<label class="field"><span>' + t('auth.password') + '</span><input class="input" id="rgPw" type="password" placeholder="8 حروف على الأقل"></label>' +
-    '<label class="field"><span>' + t('auth.confirm') + '</span><input class="input" id="rgPw2" type="password"></label>' +
-    '<div class="field"><span>' + t('auth.gender') + '</span><div class="gender-row">' +
-      '<label><input type="radio" name="rgGender" value="male" checked><span>' + t('auth.male') + '</span></label>' +
-      '<label><input type="radio" name="rgGender" value="female"><span>' + t('auth.female') + '</span></label>' +
-    '</div></div>' +
-    '<label class="check" style="margin-bottom:12px"><input type="checkbox" id="rgTerms">' + t('auth.terms') + '</label>' +
-    '<button class="btn btn-primary btn-block" id="registerBtn">' + t('auth.create') + '</button>';
-  const guestFormHtml = () => '' +
-    '<div class="form-msg" id="authMsg"></div>' +
-    '<label class="field"><span>' + t('auth.guestName') + '</span><input class="input" id="gsName" placeholder="زائر 1234"></label>' +
-    '<div class="field"><span>' + t('auth.gender') + '</span><div class="gender-row">' +
-      '<label><input type="radio" name="gsGender" value="male" checked><span>' + t('auth.male') + '</span></label>' +
-      '<label><input type="radio" name="gsGender" value="female"><span>' + t('auth.female') + '</span></label>' +
-    '</div></div>' +
-    '<label class="check" style="margin-bottom:12px"><input type="checkbox" id="gsTerms">' + t('auth.terms') + '</label>' +
-    '<button class="btn btn-gold btn-block" id="guestBtn">' + t('guest.btn') + '</button>';
+    '<label class="au-field"><span>' + t('auth.username') + ' <b class="req">*</b></span>' +
+      '<input class="input" id="rgUser" placeholder="ahmed_92" autocomplete="username">' +
+      '<small class="au-hint" id="rgUserHint">أحرف إنجليزية صغيرة وأرقام و . و _ فقط</small></label>' +
+    '<label class="au-field"><span>البريد الإلكتروني <b class="req">*</b></span>' +
+      '<input class="input" id="rgEmail" type="email" placeholder="name@mail.com" autocomplete="email"></label>' +
+    '<label class="au-field"><span>' + t('auth.password') + ' <b class="req">*</b></span>' +
+      '<input class="input" id="rgPw" type="password" placeholder="8 حروف على الأقل" autocomplete="new-password"></label>' +
+    '<label class="au-field"><span>' + t('auth.confirm') + ' <b class="req">*</b></span>' +
+      '<input class="input" id="rgPw2" type="password" autocomplete="new-password"></label>' +
+    '<label class="au-field"><span>' + t('auth.gender') + '</span>' +
+      '<select class="input" id="rgGender"><option value="">اختار</option>' +
+      '<option value="male">' + t('auth.male') + '</option><option value="female">' + t('auth.female') + '</option></select></label>' +
+    '<label class="au-check"><input type="checkbox" id="rgTerms"><span>أوافق على <a href="#/terms" data-link>شروط الاستخدام</a> و <a href="#/privacy" data-link>سياسة الخصوصية</a></span></label>' +
+    '<button class="btn au-submit" id="registerBtn">' + t('auth.create') + '</button>';
 
   function mountAuthPanel(tab) {
     const body = $('#authBody');
     if (!body) return;
     const msg = (text, kind) => { const m = $('#authMsg'); if (m) { m.className = 'form-msg ' + kind; m.textContent = text; } };
     const draw = () => {
-      body.innerHTML = tab === 'login' ? loginFormHtml() : tab === 'register' ? registerFormHtml() : guestFormHtml();
-      $$('#authPanel .auth-tabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      body.innerHTML = tab === 'login' ? loginFormHtml() : registerFormHtml();
+      $$('#authTabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
       if (tab === 'login') {
         $('#loginBtn').onclick = async () => {
           const btn = $('#loginBtn'); btn.disabled = true; btn.textContent = t('common.loading');
@@ -321,39 +324,46 @@
         };
       }
       if (tab === 'register') {
+        const ru = $('#rgUser');
+        if (ru) ru.addEventListener('input', () => {
+          const ok = /^[a-z0-9._]{3,20}$/.test(ru.value.trim());
+          const hint = $('#rgUserHint');
+          if (hint) { hint.className = 'au-hint' + (ru.value && !ok ? ' bad' : ''); }
+        });
         $('#registerBtn').onclick = async () => {
           const btn = $('#registerBtn');
           const pw = $('#rgPw').value, pw2 = $('#rgPw2').value;
+          if (!/^[a-z0-9._]{3,20}$/.test($('#rgUser').value.trim())) return msg('اسم المستخدم: أحرف إنجليزية صغيرة وأرقام و . و _ فقط، من 3 لـ 20', 'error');
           if (pw !== pw2) return msg('كلمتين السر مش زي بعض', 'error');
           if (!$('#rgTerms').checked) return msg('لازم توافق على الشروط', 'error');
           btn.disabled = true; btn.textContent = t('common.loading');
           try {
-            const gender = ($('input[name=rgGender]:checked') || {}).value;
+            const gender = $('#rgGender').value || null;
             const r = await signUp({ email: $('#rgEmail').value.trim(), username: $('#rgUser').value.trim(), password: pw, gender });
             if (r.needsConfirm) { body.innerHTML = '<div class="form-msg ok">تم إنشاء الحساب ✅ بعتنا لينك تأكيد على إيميلك. أكد و بعدين سجل دخول.</div>'; return; }
             toast('تم إنشاء الحساب ✅', 'ok'); location.hash = '#/rooms';
           } catch (e) { msg(e.message, 'error'); btn.disabled = false; btn.textContent = t('auth.create'); }
         };
       }
-      if (tab === 'guest') {
-        $('#guestBtn').onclick = async () => {
-          const btn = $('#guestBtn');
-          if (!$('#gsTerms').checked) return msg('لازم توافق على الشروط', 'error');
-          btn.disabled = true; btn.textContent = t('common.loading');
-          try {
-            const gender = ($('input[name=gsGender]:checked') || {}).value;
-            await signInGuest($('#gsName').value, gender);
-            toast('دخلت كزائر ⚡', 'ok'); location.hash = '#/rooms';
-          } catch (e) { msg(e.message, 'error'); btn.disabled = false; btn.textContent = t('guest.btn'); }
-        };
-      }
     };
-    $$('#authPanel .auth-tabs button').forEach(b => b.onclick = () => { tab = b.dataset.tab; draw(); });
+    $$('#authTabs button').forEach(b => b.onclick = () => { tab = b.dataset.tab; draw(); });
+    const gBtn = $('#guestBtn');
+    if (gBtn) gBtn.onclick = async () => {
+      gBtn.disabled = true; const label = gBtn.textContent; gBtn.textContent = 'بندخل...';
+      try {
+        const nick = 'زائر ' + Math.floor(1000 + Math.random() * 9000);
+        await signInGuest(nick, null);
+        toast('دخلت كزائر', 'ok'); location.hash = '#/rooms';
+      } catch (e) { msg(e.message, 'error'); gBtn.disabled = false; gBtn.textContent = label; }
+    };
+    const x = $('#authClose');
+    if (x) x.onclick = () => { if (state.user) location.hash = '#/rooms'; else history.length > 1 ? history.back() : (location.hash = '#/rooms'); };
     draw();
   }
 
   /* ---------- home ---------- */
   routes.home = async () => {
+    if (!state.user) return routes.login();
     const online = await sb.from('profiles').select('id,username,display_name,avatar_url,last_seen,role').order('last_seen', { ascending: false }).limit(8);
     const rooms = await sb.from('rooms').select('*').eq('is_active', true).order('member_count', { ascending: false }).limit(8);
     view().innerHTML = '' +
@@ -668,7 +678,7 @@
     applyLang(state.lang);
     wireChrome();
     await loadSession();
-    if (state.user && (!location.hash || location.hash === '#/')) location.hash = '#/rooms';
+    if (!location.hash || location.hash === '#/') location.hash = state.user ? '#/rooms' : '#/login';
     await render();
     booting = false;
   }

@@ -311,3 +311,9 @@ body{padding-bottom:calc(var(--bn-h) + env(safe-area-inset-bottom) + 8px)}
   .view{padding:var(--s4) 12px 28px}
   .card{padding:var(--s3)}
 }
+
+.bn-ico svg{width:21px;height:21px;display:block}
+.bn-grid .bn-ico svg{width:22px;height:22px}
+.icon-btn svg{width:20px;height:20px;display:block}
+.bn-item.active .bn-ico{color:var(--primary)}
+.bn-grid.active .bn-ico{color:#fff}

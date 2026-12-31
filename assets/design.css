@@ -235,3 +235,33 @@ body[dir=rtl] .section-title{letter-spacing:0}
 /* keep a scrolled message from hard-cutting right under the voice card */
 .chat-body{padding-top:14px;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 14px);mask-image:linear-gradient(to bottom,transparent 0,#000 14px)}
 .chat-body::after{content:"";display:block;height:4px;flex:0 0 auto}
+
+
+/* ---------- auth screens (reference layout) ---------- */
+.auth-screen{position:relative;max-width:430px;margin:0 auto;padding:6px 2px 26px}
+.au-x{position:absolute;top:-2px;inset-inline-end:0;width:38px;height:38px;display:grid;place-items:center;border-radius:12px;border:1px solid var(--line);background:var(--surface-2);color:var(--text);cursor:pointer}
+.au-x svg{width:17px;height:17px}
+.au-guest{margin:44px 0 20px;padding:13px 14px;border-radius:14px;border:1px solid rgba(245,197,66,.55);background:linear-gradient(180deg,rgba(245,197,66,.10),rgba(245,197,66,.03));display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.au-guest-t{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;color:#F7D98A;line-height:1.5}
+.au-bolt{display:inline-flex;width:18px;height:18px;color:#F5C542;flex:0 0 auto}
+.au-bolt svg{width:18px;height:18px}
+.au-guest-btn{background:var(--gold);color:#2A2205;font-weight:900;font-size:12.5px;border:0;border-radius:20px;padding:8px 18px;cursor:pointer}
+.au-welcome{margin:0 0 16px}
+.au-welcome h1{font-size:21px;font-weight:900;margin:0 0 6px;display:flex;align-items:center;gap:7px}
+.au-wave{font-size:19px}
+.au-welcome p{margin:0;color:var(--muted);font-size:12.5px;line-height:1.7}
+.au-seg{display:flex;gap:8px;background:var(--surface-2);border:1px solid var(--line);border-radius:14px;padding:5px;margin-bottom:16px}
+.au-seg button{flex:1;height:40px;border-radius:11px;border:1px solid transparent;background:transparent;color:var(--muted);font-weight:800;font-size:13px;cursor:pointer;font-family:inherit}
+.au-seg button.active{background:var(--primary);color:#fff;border-color:var(--primary);box-shadow:0 6px 18px rgba(76,111,255,.35)}
+.au-field{display:flex;flex-direction:column;gap:6px;margin-bottom:13px}
+.au-field > span{font-size:12px;font-weight:800;color:var(--text)}
+.au-field .req{color:#FF5C7A;font-weight:900}
+.au-field .input{height:46px;border-radius:12px}
+.au-field select.input{height:46px}
+.au-hint{font-size:10.5px;color:var(--muted);line-height:1.6}
+.au-hint.bad{color:#FF8FB4}
+.au-check{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);margin:4px 0 16px;cursor:pointer}
+.au-check input{width:18px;height:18px;accent-color:var(--primary)}
+.au-check a{color:var(--accent-soft-text);text-decoration:none;font-weight:800}
+.au-submit{width:100%;height:48px;border-radius:13px;background:var(--primary);color:#fff;font-weight:900;font-size:14px;border:0;cursor:pointer}
+.au-link{display:block;margin:14px auto 0;background:none;border:0;color:var(--accent-soft-text);font-weight:800;font-size:12.5px;cursor:pointer;font-family:inherit}
