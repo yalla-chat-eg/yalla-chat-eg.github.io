@@ -294,3 +294,7 @@ body[dir=rtl] .section-title{letter-spacing:0}
 .stm-switch input:checked + .stm-track{background:#4C6FFF}
 .stm-switch input:checked + .stm-track:before{transform:translateX(-20px)}
 .me-ring{display:inline-flex;border-radius:50%;padding:2px;border:2px solid transparent;flex:0 0 auto}
+/* media screen: match reference — actions on the left, save pill on the left */
+.stm .st-head{flex-direction:row-reverse}
+.stm .st-head h1{flex:1;text-align:center}
+.stm .st-save{margin-inline-start:0;margin-inline-end:auto;display:flex}
