@@ -208,7 +208,13 @@
     sb.auth.onAuthStateChange((evt) => {
       if (evt === 'SIGNED_OUT') { state.user = null; state.profile = null; paintHeader(); }
       if (evt === 'SIGNED_IN' || evt === 'TOKEN_REFRESHED' || evt === 'USER_UPDATED') {
-        sb.auth.getUser().then(({ data }) => { if (data && data.user) { state.user = data.user; loadProfile().then(paintHeader); } });
+        const hadUser = !!state.user;
+        sb.auth.getUser().then(({ data }) => {
+          if (data && data.user) {
+            state.user = data.user;
+            loadProfile().then(() => { paintHeader(); if (!hadUser && !booting) render(); });
+          }
+        });
       }
     });
   }
@@ -233,7 +239,7 @@
     const fn = routes[name] || routes.home;
     try { await fn({ seg, params }); } catch (e) { console.error(e); view().innerHTML = '<div class="card"><p class="muted">حصل خطأ في تحميل الصفحة.</p></div>'; }
   }
-  window.addEventListener('hashchange', () => { $('#mainNav').classList.remove('open'); window.scrollTo({ top: 0 }); render(); });
+  window.addEventListener('hashchange', () => { if (booting) return; $('#mainNav').classList.remove('open'); window.scrollTo({ top: 0 }); render(); });
   document.addEventListener('click', (e) => {
     const a = e.target.closest('a[data-link]');
     if (a && a.getAttribute('href') && a.getAttribute('href').startsWith('#')) { $('#mainNav').classList.remove('open'); }
@@ -350,7 +356,6 @@
   routes.home = async () => {
     const online = await sb.from('profiles').select('id,username,display_name,avatar_url,last_seen,role').order('last_seen', { ascending: false }).limit(8);
     const rooms = await sb.from('rooms').select('*').eq('is_active', true).order('member_count', { ascending: false }).limit(8);
-    const pkgs = await sb.from('packages').select('*').eq('active', true).order('sort');
     view().innerHTML = '' +
       '<div class="home-grid">' +
         '<div>' + authPanelHtml('login') + '</div>' +
@@ -375,14 +380,10 @@
             '<div id="searchResults" class="result-list"></div>' +
           '</div>' +
           '<div class="section">' +
-            '<div class="section-head"><div><h2 class="section-title">' + t('groups.title') + '</h2><p class="section-sub">' + t('groups.sub') + '</p></div><a class="btn btn-ghost" href="#/groups" data-link>الكل</a></div>' +
+            '<div class="section-head"><div><h2 class="section-title">الغرف</h2><p class="section-sub">الغرف المفتوحة في يلا شات</p></div><a class="btn btn-ghost" href="#/rooms" data-link>الكل</a></div>' +
             '<div class="groups-grid">' + (rooms.data || []).slice(0, 6).map(groupCard).join('') + '</div>' +
           '</div>' +
-          '<div class="section">' +
-            '<div class="section-head"><div><h2 class="section-title">' + t('pkg.title') + '</h2><p class="section-sub">' + (online.data || []).length + ' عضو متصل دلوقتي</p></div></div>' +
-            '<div class="pkg-rail">' + (pkgs.data || []).map(pkgCard).join('') + '</div>' +
-            '<div class="card" style="margin-top:12px" id="pkgDetail"><p class="muted small">اختار باقة تشوف تفاصيلها.</p></div>' +
-          '</div>' +
+
         '</div>' +
       '</div>';
     mountAuthPanel('login');
@@ -412,8 +413,6 @@
     $('#searchBtn').onclick = doSearch;
     $('#searchInput').addEventListener('keydown', e => { if (e.key === 'Enter') doSearch(); });
     $$('#fType,#fCountry,#fState').forEach(s => s.onchange = doSearch);
-    window.__homePkgs = pkgs.data || [];
-    $$('.pkg').forEach(el => el.onclick = () => selectPackage(el.dataset.id));
   };
   function groupCard(r) {
     return '<a class="group-card" href="#/room?slug=' + esc(r.slug) + '" data-link>' +
