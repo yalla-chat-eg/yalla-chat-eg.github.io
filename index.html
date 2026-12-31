@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#202D34">
+<title>يلا شات — دردشة و تواصل اجتماعي عربي</title>
+<meta name="description" content="يلا شات: غرف دردشة عربية، رسايل لحظية، بروفايلات و جروبات.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/img/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+<header class="hdr">
+  <div class="hdr-in">
+    <a class="brand" href="#/" data-link>
+      <span class="brand-mark">يلا</span><span class="brand-word">شات</span>
+    </a>
+    <nav class="nav" id="mainNav">
+      <a href="#/login" data-link data-i18n="nav.login">تسجيل دخول</a>
+      <a href="#/register" data-link data-i18n="nav.register">إنشاء حساب</a>
+      <a href="#/users" data-link data-i18n="nav.online">الموجودين حالياً</a>
+      <a href="#/groups" data-link data-i18n="nav.groups">الجروبات</a>
+      <a href="#/feed" data-link data-i18n="bn.posts">المنشورات</a>
+      <a href="#/wallet" data-link>المحفظة</a>
+      <a href="#/store" data-link>المتجر</a>
+      <a href="#/talent" data-link data-i18n="nav.talent">معركة المواهب</a>
+      <a href="#/channels" data-link data-i18n="nav.channels">القنوات</a>
+      <button class="nav-btn" id="installBtn" hidden data-i18n="nav.install">تثبيت التطبيق</button>
+      <div class="lang-wrap">
+        <button class="nav-btn" id="langBtn" aria-haspopup="true" aria-expanded="false">
+          <span data-i18n="nav.lang">اللغات</span> ▾
+        </button>
+        <div class="lang-menu" id="langMenu" hidden>
+          <button data-lang="ar">العربية</button>
+          <button data-lang="en">English</button>
+        </div>
+      </div>
+    </nav>
+    <div class="hdr-actions">
+      <div id="authActions">
+        <a class="btn btn-ghost" href="#/login" data-link id="hdrLogin" data-i18n="nav.login">تسجيل دخول</a>
+        <a class="btn btn-primary" href="#/register" data-link id="hdrRegister" data-i18n="nav.register">إنشاء حساب</a>
+      </div>
+      <button class="icon-btn" id="menuBtn" aria-label="menu">☰</button>
+    </div>
+  </div>
+</header>
+
+<main id="view" class="view"></main>
+
+<nav class="bottom-nav" id="bottomNav">
+  <a href="#/profile" data-link class="bn-item" data-nav="profile"><span class="bn-ico">👤</span><span data-i18n="bn.profile">بروفايلي</span></a>
+  <a href="#/notifications" data-link class="bn-item" data-nav="notifications"><span class="bn-ico">🔔</span><span data-i18n="bn.notif">إشعارات</span><span class="bn-dot" id="notifDot" hidden></span></a>
+  <a href="#/users" data-link class="bn-item" data-nav="users"><span class="bn-ico">👥</span><span data-i18n="bn.friends">أصدقاء</span></a>
+  <a href="#/" data-link class="bn-item bn-grid" data-nav="home"><span class="bn-ico">▦</span></a>
+  <a href="#/feed" data-link class="bn-item" data-nav="feed"><span class="bn-ico">📝</span><span data-i18n="bn.posts">المنشورات</span></a>
+  <a href="#/rooms" data-link class="bn-item" data-nav="rooms"><span class="bn-ico">💬</span><span data-i18n="bn.messages">رسايل</span></a>
+  <a href="#/" data-link class="bn-item" data-nav="home2"><span class="bn-ico">🏠</span><span data-i18n="bn.home">الرئيسية</span></a>
+</nav>
+
+<div id="toastRoot" class="toast-root"></div>
+<div id="modalRoot" class="modal-root" hidden></div>
+<script src="assets/vendor/supabase.js"></script>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/app.js"></script>
+<script src="assets/js/phase2.js"></script>
+<script src="assets/js/phase2b.js"></script>
+<script src="assets/js/phase3.js"></script>
+</body>
+</html>
