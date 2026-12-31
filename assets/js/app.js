@@ -274,9 +274,9 @@
   };
   const loginFormHtml = () => '' +
     '<div class="form-msg" id="authMsg"></div>' +
-    '<label class="au-field"><span>' + t('auth.email') + ' / ' + t('auth.username') + ' <b class="req">*</b></span>' +
+    '<label class="au-field"><span>' + t('auth.email') + ' / ' + t('auth.username') + '</span>' +
       '<input class="input" id="liId" autocomplete="username" placeholder="name@mail.com"></label>' +
-    '<label class="au-field"><span>' + t('auth.password') + ' <b class="req">*</b></span>' +
+    '<label class="au-field"><span>' + t('auth.password') + '</span>' +
       '<input class="input" id="liPw" type="password" autocomplete="current-password" placeholder="••••••••"></label>' +
     '<label class="au-check"><input type="checkbox" id="liRemember" checked><span>' + t('auth.remember') + '</span></label>' +
     '<button class="btn au-submit" id="loginBtn">' + t('auth.login') + '</button>' +

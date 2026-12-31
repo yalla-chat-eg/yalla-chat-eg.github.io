@@ -331,11 +331,11 @@
     const level = (r, cls) => '<span class="p5-level' + (cls ? ' ' + cls : '') + '">' + (r.level || 1) + '</span>';
 
     const feature = (r) => '<div class="p5-feat" data-room="' + esc(r.slug) + '">' +
-        '<div class="p5-feat-top"><span class="p5-rk1">1</span>' + level(r) + '</div>' +
+        '<div class="p5-feat-top"><span class="p5-rk1" title="رقم الغرفة">' + (r.number || 1) + '</span></div>' +
         '<div class="p5-feat-in">' +
           '<div class="p5-feat-name">' + CROWN + '<span>' + esc(r.name) + '</span>' + CROWN + '</div>' +
           '<div class="p5-feat-meta"><span>الأعضاء: ' + fmt(r.member_count) + '</span>' +
-            '<span>رقم الغرفة ' + (r.number || 1) + '</span></div>' +
+            '<span>' + (r.is_premium ? 'جروب رسمي' : 'غرفة عامة') + '</span></div>' +
         '</div>' +
         '<a class="p5-feat-store" href="#/store" data-link>المتجر</a></div>';
 
@@ -344,8 +344,7 @@
         tile(r.name, 'thumb') +
         '<div class="p5-rmid"><div class="nm">' + esc(r.name) +
           (r.is_premium ? '<span class="p5-official">' + CROWN + 'جروب رسمي</span>' : '') + '</div>' +
-          '<div class="mt"><span>الأعضاء: ' + fmt(r.member_count) + '</span><span>رقم الغرفة ' + (r.number || (i + 2)) + '</span></div></div>' +
-        level(r, 'sm') + '</a>';
+          '<div class="mt"><span>الأعضاء: ' + fmt(r.member_count) + '</span><span>رقم الغرفة ' + (r.number || (i + 2)) + '</span></div></div></a>';
 
     if (!rooms.length) {
       v().innerHTML = '<div class="p5">' + head +
