@@ -297,4 +297,4 @@ body[dir=rtl] .section-title{letter-spacing:0}
 /* media screen: match reference — actions on the left, save pill on the left */
 .stm .st-head{flex-direction:row-reverse}
 .stm .st-head h1{flex:1;text-align:center}
-.stm .st-save{margin-inline-start:0;margin-inline-end:auto;display:flex}
+.stm .st-save{margin-inline-start:auto;margin-inline-end:0;display:flex}
