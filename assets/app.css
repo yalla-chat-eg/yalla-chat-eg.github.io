@@ -176,6 +176,7 @@ html[dir=ltr] .select{background-position:18px 50%,13px 50%}
 .toast.ok{border-color:rgba(22,189,134,.5)}
 @keyframes toastIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .modal-root{position:fixed;inset:0;background:rgba(6,8,14,.66);display:grid;place-items:center;padding:18px;z-index:90}
+.modal-root[hidden]{display:none!important}
 .modal{width:100%;max-width:400px;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
 .modal h3{margin:0 0 6px;font-size:17px}
 
