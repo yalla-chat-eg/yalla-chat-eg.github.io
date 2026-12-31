@@ -171,13 +171,13 @@
     const uname = (name || '').trim();
     if (uname.length < 2) throw new Error('اكتب اسم الزائر');
     const { data, error } = await sb.auth.signInAnonymously({
-      options: { data: { username: uname, display_name: uname, gender: gender || null } }
+      options: { data: { display_name: uname, gender: gender || null } }
     });
-    if (error) throw error;
+    if (error) throw new Error('مش قادرين ندخلك كزائر دلوقتي، جرّب تاني');
     state.user = data.user;
     await loadProfile();
-    if (state.profile && !state.profile.username) {
-      await sb.from('profiles').update({ username: uname, display_name: uname }).eq('id', state.user.id);
+    if (state.profile && state.profile.display_name !== uname) {
+      await sb.from('profiles').update({ display_name: uname }).eq('id', state.user.id);
       await loadProfile();
     }
     paintHeader();
