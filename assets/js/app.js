@@ -200,7 +200,9 @@
   async function render() {
     const { path, params } = parseHash();
     const seg = path.split('/').filter(Boolean);
-    const name = seg[0] || 'home';
+    const raw = seg[0] || 'home';
+    const ALIAS = { friends: 'users', friends_list: 'users' };
+    const name = ALIAS[raw] || raw;
     $$('.bn-item').forEach(a => a.classList.toggle('active', a.dataset.nav === name || (name === 'home' && a.dataset.nav === 'home2')));
     $$('.nav a').forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + path));
     const fn = routes[name] || routes.home;
