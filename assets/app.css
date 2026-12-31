@@ -240,3 +240,74 @@ html[dir=ltr] .select{background-position:18px 50%,13px 50%}
 .gifts-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;margin-top:10px}
 .gift-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
 .gift-card:hover{border-color:var(--primary)}
+
+/* ================= spacing + rhythm pass =================
+   Same palette, same fonts. Only space, size and touch targets. */
+:root{
+  --s1:8px; --s2:12px; --s3:16px; --s4:20px; --s5:28px;
+  --fs-title:20px; --fs-section:17px; --fs-cap:12px;
+  --bn-h:72px;
+}
+body{font-size:15px;line-height:1.65}
+
+/* vertical rhythm between blocks and sections */
+.view{padding:var(--s4) 14px 32px}
+.view > * + *{margin-top:var(--s4)}
+.view > .section{margin-top:var(--s5)}
+.section{margin-top:var(--s5)}
+.section-head{margin-bottom:var(--s3);gap:var(--s2)}
+.section-title{font-size:var(--fs-title);line-height:1.4}
+.section-sub{font-size:12.5px;line-height:1.6;margin-top:4px}
+
+/* cards get real padding */
+.card{padding:var(--s3)}
+.card-lg,.search-card,.modal{padding:var(--s4)}
+.guest-banner{padding:var(--s3);gap:var(--s2)}
+.chat-head{padding:14px var(--s3)}
+
+/* lists and grids breathe */
+.grid,.result-list,.groups-grid,.rooms-grid,.gifts-grid{gap:var(--s2)}
+.row{gap:var(--s2)}
+.result{padding:var(--s2);gap:var(--s2);min-height:56px}
+.group-card{padding:14px;gap:var(--s2);min-height:64px}
+.gift-card{padding:var(--s3);gap:var(--s1)}
+.pkg{padding:var(--s3)}
+.comments{margin-top:var(--s2);padding-top:var(--s2)}
+.comment{padding:6px 0}
+.stories{gap:14px;padding:6px 2px var(--s3)}
+
+/* one size ladder, nothing a pixel apart */
+.group-name{font-size:15px;line-height:1.5}
+.group-meta{font-size:var(--fs-cap);line-height:1.6}
+.small,.comment,.like{font-size:12.5px}
+.tag{font-size:11px;padding:3px 8px}
+
+/* 44px touch targets everywhere */
+.btn{height:44px;padding:0 18px;font-size:14.5px}
+.btn-block{min-height:44px}
+.icon-btn{min-width:44px;min-height:44px;display:inline-grid;place-items:center;padding:0;font-size:21px}
+.input,.select,.textarea{min-height:44px;padding:12px 14px}
+.auth-tabs button{padding:12px 8px;min-height:44px;font-size:13.5px}
+.auth-tabs{gap:var(--s1);padding:6px;margin-bottom:var(--s3)}
+.like{padding:10px 14px;min-height:44px}
+.field{margin-bottom:var(--s3)}
+.field > span{margin-bottom:var(--s1)}
+.check input{width:19px;height:19px}
+
+/* bottom nav: gesture-bar room, even distribution */
+body{padding-bottom:calc(var(--bn-h) + env(safe-area-inset-bottom) + 8px)}
+.bottom-nav{height:calc(var(--bn-h) + env(safe-area-inset-bottom));padding:8px 6px calc(8px + env(safe-area-inset-bottom));align-items:stretch}
+.bn-item{flex:1 1 0;justify-content:center;gap:5px;min-height:52px;padding:8px 4px;font-size:11px}
+.bn-ico{font-size:19px}
+.bn-grid .bn-ico{width:44px;height:44px;margin-top:-16px}
+.toast-root{bottom:calc(var(--bn-h) + env(safe-area-inset-bottom) + 14px)}
+
+/* chat */
+.chat-body{gap:10px;padding:var(--s3)}
+.msg .bubble{padding:10px 13px;line-height:1.6}
+.chat-foot{padding:var(--s2);gap:10px}
+
+@media (max-width:400px){
+  .view{padding:var(--s4) 12px 28px}
+  .card{padding:var(--s3)}
+}
