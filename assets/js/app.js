@@ -191,6 +191,27 @@
   }
   window.YCAuth = { signUp, signIn, signInGuest, signOut, loadSession, loadProfile };
 
+
+  /* ---------- membership name colours ---------- */
+  const nameColors = new Map();
+  async function loadNameColors(ids) {
+    const need = (ids || []).filter((id) => id && !nameColors.has(id));
+    if (!need.length) return;
+    try {
+      const { data } = await sb.from('user_memberships')
+        .select('user_id,expires_at,memberships(color,sort)')
+        .in('user_id', need).gt('expires_at', new Date().toISOString());
+      (data || []).forEach((r) => {
+        const m = r.memberships; if (!m || !m.color) return;
+        const prev = nameColors.get(r.user_id);
+        if (!prev || (m.sort || 0) >= (prev.sort || 0)) nameColors.set(r.user_id, { color: m.color, sort: m.sort || 0 });
+      });
+      need.forEach((id) => { if (!nameColors.has(id)) nameColors.set(id, null); });
+    } catch (e) { need.forEach((id) => nameColors.set(id, null)); }
+  }
+  const nameStyle = (id) => { const v = nameColors.get(id); return v && v.color ? ' style="color:' + v.color + '"' : ''; };
+  window.YCNames = { load: loadNameColors, style: nameStyle, clear: () => nameColors.clear() };
+
   /* ---------- header wiring ---------- */
   function wireChrome() {
     $('#menuBtn').onclick = () => $('#mainNav').classList.toggle('open');
@@ -490,7 +511,7 @@
       const mine = m.user_id === state.user.id;
       const who = m.profile || {};
       return '<div class="msg ' + (mine ? 'mine' : '') + '" data-id="' + m.id + '">' + avatarHtml(who, 'sm') +
-        '<div class="msg-col"><div class="bubble">' + (!mine ? '<div class="who">' + esc(who.display_name || who.username || 'عضو') +
+        '<div class="msg-col"><div class="bubble">' + (!mine ? '<div class="who"' + nameStyle(m.user_id) + '>' + esc(who.display_name || who.username || 'عضو') +
           (who.verified_until && new Date(who.verified_until) > new Date() ? '<span class="p5-vtick">✔</span>' : '') +
           (who.title ? '<span class="p5-ttick">' + esc(who.title) + '</span>' : '') + '</div>' : '') + esc(m.body) + '</div>' +
         '<div class="meta"><span class="time">' + timeAgo(m.created_at) + '</span>' +
@@ -499,6 +520,7 @@
     const load = async () => {
       const { data } = await sb.from('messages').select('id,body,user_id,created_at,profiles(username,display_name,avatar_url,title,verified_until)').eq('room_id', room.id).is('deleted_at', null).order('created_at', { ascending: true }).limit(120);
       const rows = (data || []).map(m => ({ ...m, profile: m.profiles }));
+      await loadNameColors(rows.map((r) => r.user_id));
       body.innerHTML = rows.length ? rows.map(renderMsg).join('') : '<div class="empty"><div class="ico">💬</div><p>لسه مفيش رسايل. ابدأ إنت.</p></div>';
       body.scrollTop = body.scrollHeight;
       await sb.from('room_reads').upsert({ user_id: state.user.id, room_id: room.id, last_read_at: new Date().toISOString() });
@@ -570,10 +592,11 @@
     const id = params.get('id') || state.user.id;
     const { data: p } = await sb.from('profiles').select('*').eq('id', id).maybeSingle();
     if (!p) { view().innerHTML = '<div class="card"><p>البروفايل مش موجود.</p></div>'; return; }
+    await loadNameColors([p.id]);
     const mine = id === state.user.id;
     const staff = state.profile && (state.profile.role === 'admin' || state.profile.role === 'moderator');
     view().innerHTML = '<div class="card" style="text-align:center">' + avatarHtml(p, 'lg') +
-      '<h1 style="margin:10px 0 2px;font-size:20px">' + esc(p.display_name || p.username) + '</h1>' +
+      '<h1 style="margin:10px 0 2px;font-size:20px"' + nameStyle(p.id) + '>' + esc(p.display_name || p.username) + '</h1>' +
       '<div class="muted small">@' + esc(p.username || '') + (p.role !== 'user' ? ' · ' + esc(p.role) : '') + (p.is_guest ? ' · زائر' : '') + '</div>' +
       '<p style="margin:10px 0 0">' + esc(p.bio || 'مفيش بايو لسه') + '</p>' +
       '<div class="row" style="justify-content:center;margin-top:12px;gap:8px;flex-wrap:wrap">' +

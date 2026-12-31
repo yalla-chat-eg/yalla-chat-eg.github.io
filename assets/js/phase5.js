@@ -72,6 +72,7 @@
       return;
     }
     if (!mine) { try { await sb.rpc('visit_profile', { target: id }); } catch (e) {} }
+    if (window.YCNames) await YCNames.load([p.id]);
 
     const [postsR, friendsN, followersN, visitsN, itemsR, memR, frR, folR] = await Promise.all([
       sb.from('posts').select('id,body,created_at').eq('user_id', id).is('deleted_at', null).order('created_at', { ascending: false }).limit(30),
@@ -131,7 +132,7 @@
       '<div class="p5-idcard">' +
         '<div class="p5-avrow"><div class="p5-ring">' + av(p, 'lg') + '</div>' +
           (likesN ? '<span class="p5-likes">♥ ' + fmt(likesN) + '</span>' : '') + '</div>' +
-        '<h1 class="p5-name">' + esc(nameOf(p)) + (verified ? '<span class="p5-vbadge" title="تم التحقق">✔</span>' : '') + (p.title ? '<span class="p5-title">' + esc(p.title) + '</span>' : '') + '</h1>' +
+        '<h1 class="p5-name"' + (window.YCNames ? YCNames.style(p.id) : '') + '>' + esc(nameOf(p)) + (verified ? '<span class="p5-vbadge" title="تم التحقق">✔</span>' : '') + (p.title ? '<span class="p5-title">' + esc(p.title) + '</span>' : '') + '</h1>' +
         '<div class="p5-user"><span class="p5-dot' + (isOn(p) ? ' on' : '') + '"></span>@' + esc(p.username || '') +
           ' · ' + (isOn(p) ? 'متصل الآن' : timeAgo(p.last_seen)) + '</div>' +
         (p.bio ? '<p class="p5-bio">' + esc(p.bio) + '</p>' : '') +
@@ -283,12 +284,13 @@
       '<div class="p5-sec-head"><h2>الأعضاء</h2><span class="sub" id="p5hCount">' + people.length + '</span></div>' +
       '<div class="p5-grid3" id="p5hGrid"></div></div>';
 
+    if (window.YCNames) await YCNames.load(people.map((p) => p.id));
     const grid = document.getElementById('p5hGrid');
     const draw = (list) => {
       grid.innerHTML = list.length ? list.map((p) =>
         '<a class="p5-member" href="#/profile?id=' + p.id + '" data-link>' + av(p, '') +
         (p.role && p.role !== 'user' ? '<span class="role">' + esc(p.role === 'admin' ? 'إدارة' : 'مشرف') + '</span>' : '') +
-        '<div class="nm">' + esc(p.display_name || p.username || 'عضو') + (p.verified_until && new Date(p.verified_until) > new Date() ? '<span class="p5-vtick">✔</span>' : '') + (p.title ? '<span class="p5-ttick">' + esc(p.title) + '</span>' : '') + '</div>' +
+        '<div class="nm"' + (window.YCNames ? YCNames.style(p.id) : '') + '>' + esc(p.display_name || p.username || 'عضو') + (p.verified_until && new Date(p.verified_until) > new Date() ? '<span class="p5-vtick">✔</span>' : '') + (p.title ? '<span class="p5-ttick">' + esc(p.title) + '</span>' : '') + '</div>' +
         '<div class="st"><span class="p5-dot' + (isOn(p) ? ' on' : '') + '"></span>' + (isOn(p) ? 'متصل' : timeAgo(p.last_seen)) + '</div></a>').join('')
         : '<div class="p5-empty" style="grid-column:1/-1">مفيش نتائج مطابقة.</div>';
       const c = document.getElementById('p5hCount'); if (c) c.textContent = list.length;
@@ -399,6 +401,7 @@
       '<div id="p5dmList"><div class="result"><span class="spinner"></span><span class="small muted">جاري التحميل...</span></div></div>' +
       '<a class="p5-fab" href="#/users" data-link aria-label="محادثة جديدة">+</a></div>';
     const list = await convSummaries();
+    if (window.YCNames) await YCNames.load(list.map((c) => (c.others[0] || {}).user_id));
     const box = document.getElementById('p5dmList');
     if (!box) return;
     const rowHtml = (c) => {
@@ -407,7 +410,7 @@
       const title = c.kind === 'group' ? (c.title || 'مجموعة') : nameOf(pr);
       const preview = c.last ? ((c.last.sender_id === uid() ? 'أنت: ' : '') + (c.last.body || '')) : 'لسه مفيش رسايل';
       return '<a class="p5-dmrow" href="#/dm?id=' + c.id + '" data-link data-name="' + esc(title) + '">' + av(pr, '') +
-        '<div style="min-width:0;flex:1"><div class="nm">' + esc(title) + '<span class="p5-dot' + (isOn(pr) ? ' on' : '') + '"></span></div>' +
+        '<div style="min-width:0;flex:1"><div class="nm"' + (window.YCNames && o.user_id ? YCNames.style(o.user_id) : '') + '>' + esc(title) + '<span class="p5-dot' + (isOn(pr) ? ' on' : '') + '"></span></div>' +
         '<div class="pv">' + esc(preview) + '</div></div>' +
         '<div class="rt"><span class="tm">' + (c.last ? timeAgo(c.last.created_at) : '') + '</span>' +
         (c.unread ? '<span class="p5-newchip">جديد ' + c.unread + '</span>' : '') + '</div></a>';
