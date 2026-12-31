@@ -146,16 +146,20 @@
           '<input class="input" id="grNote" placeholder="السبب" style="flex:2;min-width:140px">' +
           '<button class="btn btn-primary" id="grApply">تطبيق</button>' +
         '</div><div class="small muted" id="grHint" style="margin-top:6px">اكتب سالب للخصم. كل حركة تتسجل في سجل الكوينز.</div></div>' +
-      '<div class="card" style="margin-top:12px"><b>أسعار المتجر</b><div id="priceList" class="result-list" style="margin-top:8px"><span class="spinner"></span></div>' +
+      '<div class="card" style="margin-top:12px"><b>أسعار المتجر</b>' +
+      '<style>.result .pr-name{flex:1;min-width:0;line-height:1.55;overflow-wrap:anywhere}' +
+      '.result .pr-in{max-width:96px;flex:0 0 auto}.result .pr-name+.pr-in{margin-inline-start:8px}</style>' +
+      '<div id="priceList" class="result-list" style="margin-top:8px"><span class="spinner"></span></div>' +
       '<div class="row" style="margin-top:10px;gap:8px;flex-wrap:wrap"><label class="field" style="flex:1;min-width:120px"><span>كوينز لكل جنيه</span><input class="input" id="rateInput" type="number" min="1"></label>' +
       '<button class="btn btn-primary" id="rateSave" style="margin-top:18px">حفظ</button></div></div>';
     v.appendChild(box);
 
     const load = async () => {
-      const [reqs, gifts, mems, rate] = await Promise.all([
+      const [reqs, gifts, mems, items, rate] = await Promise.all([
         sb.from('topup_requests').select('id,coins,amount_egp,method,reference,status,created_at,user_id,profiles!topup_requests_user_id_fkey(username,display_name)').eq('status', 'pending').order('created_at'),
         sb.from('gifts').select('id,name,price_coins').order('price_coins'),
         sb.from('memberships').select('id,name,price_coins').order('sort'),
+        sb.from('store_items').select('id,name,kind,price_coins').eq('active', true).order('sort'),
         setting('coins_per_egp', 10)
       ]);
       document.getElementById('tuCount').textContent = (reqs.data || []).length;
@@ -165,10 +169,18 @@
           '<div class="small muted">' + esc(p.display_name || p.username || 'عضو') + ' · ' + (r.method === 'instapay' ? 'إنستاباي' : 'فودافون كاش') + ' · ' + esc(r.reference || 'بدون رقم') + ' · ' + timeAgo(r.created_at) + '</div></div>' +
           '<div class="spacer"></div><button class="btn btn-green" data-ok="' + r.id + '">تأكيد</button><button class="btn btn-ghost" data-no="' + r.id + '">رفض</button></div>';
       }).join('') : '<p class="muted small">مفيش طلبات مفتوحة.</p>';
-      const priceRow = (t, x) => '<div class="result"><div>' + esc(x.name) + '</div><div class="spacer"></div>' +
-        '<input class="input" style="max-width:110px" type="number" min="1" value="' + x.price_coins + '" data-price="' + t + '" data-id="' + x.id + '">' +
+      const priceRow = (t, x) => '<div class="result"><div class="pr-name">' + esc(x.name) + '</div>' +
+        '<input class="input pr-in" type="number" min="1" value="' + x.price_coins + '" data-price="' + t + '" data-id="' + x.id + '">' +
         '<button class="btn btn-ghost" data-saveprice="' + t + '" data-id="' + x.id + '">حفظ</button></div>';
-      document.getElementById('priceList').innerHTML = (gifts.data || []).map(x => priceRow('gifts', x)).join('') + (mems.data || []).map(x => priceRow('memberships', x)).join('');
+      const KIND_AR = { avatar: 'الأفاتار', perk: 'المزايا', title: 'الأوسمة', frame: 'الإطارات' };
+      const group = (label, rows) => (rows && rows.length)
+        ? '<div class="small muted" style="margin:12px 2px 4px;font-weight:800">' + label + '</div>' + rows.join('') : '';
+      const byKind = {};
+      (items.data || []).forEach(x => { (byKind[x.kind] = byKind[x.kind] || []).push(x); });
+      document.getElementById('priceList').innerHTML =
+        group('العضويات', (mems.data || []).map(x => priceRow('memberships', x))) +
+        group('الهدايا', (gifts.data || []).map(x => priceRow('gifts', x))) +
+        Object.keys(byKind).map(k => group(KIND_AR[k] || k, byKind[k].map(x => priceRow('store_items', x)))).join('');
       document.getElementById('rateInput').value = rate;
     };
     await load();

@@ -79,11 +79,34 @@
   window.YC = { toast, modal, closeModal };
   const initials = (name) => (String(name || '?').trim().charAt(0) || '?').toUpperCase();
   const timeAgo = (iso) => {
-    const d = (Date.now() - new Date(iso).getTime()) / 1000;
-    if (d < 60) return 'الآن';
-    if (d < 3600) return Math.floor(d / 60) + ' د';
-    if (d < 86400) return Math.floor(d / 3600) + ' س';
-    return new Date(iso).toLocaleDateString(state.lang === 'ar' ? 'ar-EG' : 'en-GB');
+    const ar = state.lang !== 'en';
+    const d = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000);
+    const mins = Math.floor(d / 60), hrs = Math.floor(d / 3600), days = Math.floor(d / 86400);
+    if (d < 45) return ar ? 'الآن' : 'now';
+    if (mins < 60) {
+      const n = Math.max(1, mins);
+      if (!ar) return n + (n === 1 ? ' minute ago' : ' minutes ago');
+      if (n === 1) return 'منذ دقيقة';
+      if (n === 2) return 'منذ دقيقتين';
+      if (n <= 10) return 'منذ ' + n + ' دقائق';
+      return 'منذ ' + n + ' دقيقة';
+    }
+    if (hrs < 24) {
+      const n = Math.max(1, hrs);
+      if (!ar) return n + (n === 1 ? ' hour ago' : ' hours ago');
+      if (n === 1) return 'منذ ساعة';
+      if (n === 2) return 'منذ ساعتين';
+      if (n <= 10) return 'منذ ' + n + ' ساعات';
+      return 'منذ ' + n + ' ساعة';
+    }
+    if (days < 7) {
+      const n = Math.max(1, days);
+      if (!ar) return n === 1 ? 'yesterday' : n + ' days ago';
+      if (n === 1) return 'أمس';
+      if (n === 2) return 'منذ يومين';
+      return 'منذ ' + n + ' أيام';
+    }
+    return new Date(iso).toLocaleDateString(ar ? 'ar-EG-u-nu-latn' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
   };
 
   /* ---------- auth ---------- */
@@ -203,7 +226,9 @@
     const raw = seg[0] || 'home';
     const ALIAS = { friends: 'users', friends_list: 'users' };
     const name = ALIAS[raw] || raw;
-    $$('.bn-item').forEach(a => a.classList.toggle('active', a.dataset.nav === name || (name === 'home' && a.dataset.nav === 'home2')));
+    const NAVALIAS = { dm: 'messages', thread: 'messages' };
+    const navName = NAVALIAS[raw] || name;
+    $$('.bn-item').forEach(a => a.classList.toggle('active', a.dataset.nav === navName || (navName === 'home' && a.dataset.nav === 'home2')));
     $$('.nav a').forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + path));
     const fn = routes[name] || routes.home;
     try { await fn({ seg, params }); } catch (e) { console.error(e); view().innerHTML = '<div class="card"><p class="muted">حصل خطأ في تحميل الصفحة.</p></div>'; }
@@ -324,7 +349,7 @@
   /* ---------- home ---------- */
   routes.home = async () => {
     const online = await sb.from('profiles').select('id,username,display_name,avatar_url,last_seen,role').order('last_seen', { ascending: false }).limit(8);
-    const rooms = await sb.from('rooms').select('*').order('member_count', { ascending: false }).limit(8);
+    const rooms = await sb.from('rooms').select('*').eq('is_active', true).order('member_count', { ascending: false }).limit(8);
     const pkgs = await sb.from('packages').select('*').eq('active', true).order('sort');
     view().innerHTML = '' +
       '<div class="home-grid">' +
@@ -334,7 +359,7 @@
             '<span class="bolt">⚡</span>' +
             '<div><h3>' + t('guest.title') + '</h3><p>' + t('guest.sub') + '</p></div>' +
             '<div class="spacer"></div>' +
-            '<button class="btn btn-gold" id="bannerGuest">' + t('guest.btn') + '</button>' +
+            '<button class="btn btn-primary" id="bannerGuest">' + t('guest.btn') + '</button>' +
             '<a class="btn btn-ghost" href="#/login" data-link>دخول</a>' +
           '</div>' +
           '<div class="section search-card">' +
@@ -370,13 +395,13 @@
       try {
         let html = '';
         if (type !== 'rooms') {
-          let qy = sb.from('profiles').select('id,username,display_name,avatar_url,last_seen,role').limit(6);
+          let qy = sb.from('profiles').select('id,username,display_name,avatar_url,last_seen,role').is('deactivated_at', null).neq('visibility', 'nobody').limit(6);
           if (q) qy = qy.or('username.ilike.%' + q + '%,display_name.ilike.%' + q + '%');
           const { data } = await qy;
           html += (data || []).map(p => '<a class="result" href="#/profile?id=' + p.id + '" data-link>' + avatarHtml(p) + '<div><div style="font-weight:700">' + esc(p.display_name || p.username) + '</div><div class="small muted">@' + esc(p.username || '') + '</div></div><div class="spacer"></div><span class="dot-online"></span></a>').join('');
         }
         if (type !== 'users') {
-          let qy = sb.from('rooms').select('*').limit(6);
+          let qy = sb.from('rooms').select('*').eq('is_active', true).limit(6);
           if (q) qy = qy.or('name.ilike.%' + q + '%,description.ilike.%' + q + '%');
           const { data } = await qy;
           html += (data || []).map(r => '<a class="result" href="#/room?slug=' + r.slug + '" data-link><span class="avatar">' + esc(r.icon) + '</span><div><div style="font-weight:700">' + esc(r.name) + '</div><div class="small muted">' + r.member_count + ' عضو</div></div></a>').join('');
@@ -423,7 +448,7 @@
   /* ---------- rooms list ---------- */
   routes.rooms = async () => {
     if (!state.user) { location.hash = '#/login'; return; }
-    const { data } = await sb.from('rooms').select('*').order('member_count', { ascending: false });
+    const { data } = await sb.from('rooms').select('*').eq('is_active', true).order('member_count', { ascending: false });
     view().innerHTML = '<div class="section-head"><div><h1 class="section-title">' + t('rooms.title') + '</h1><p class="section-sub">' + t('rooms.sub') + '</p></div></div>' +
       '<div class="rooms-grid">' + (data || []).map(r => '<a class="group-card" href="#/room?slug=' + esc(r.slug) + '" data-link><span class="ico">' + esc(r.icon) + '</span><div style="min-width:0"><p class="group-name">' + esc(r.name) + '</p><div class="group-meta"><span>' + r.member_count + ' عضو</span><span class="tag">' + esc(r.category) + '</span></div></div></a>').join('') + '</div>';
   };
@@ -431,13 +456,20 @@
   /* ---------- single room with realtime chat ---------- */
   routes.room = async ({ params }) => {
     if (!state.user) { location.hash = '#/login'; return; }
-    const slug = params.get('slug');
-    const { data: room } = await sb.from('rooms').select('*').eq('slug', slug).maybeSingle();
-    if (!room) { view().innerHTML = '<div class="card"><p>الغرفة مش موجودة.</p></div>'; return; }
+    const slug = params.get('slug') || '';
+    let { data: room } = await sb.from('rooms').select('*').eq('slug', slug).eq('is_active', true).maybeSingle();
+    if (!room) {
+      /* a hidden or unknown room falls back to the room that is open, never an error */
+      const { data: fallback } = await sb.from('rooms').select('*').eq('is_active', true).order('member_count', { ascending: false }).limit(1).maybeSingle();
+      if (!fallback) { view().innerHTML = '<div class="card"><p>مفيش غرف مفتوحة دلوقتي.</p></div>'; return; }
+      if (slug) toast('الغرفة دي مقفولة دلوقتي، فتحنالك ' + fallback.name, 'ok');
+      location.hash = '#/room?slug=' + fallback.slug;
+      return;
+    }
     view().innerHTML = '<div class="chat-wrap">' +
-      '<div class="chat-head"><a href="#/rooms" data-link class="icon-btn">→</a><span class="avatar sm">' + esc(room.icon) + '</span>' +
-      '<div><div style="font-weight:800;font-size:14px">' + esc(room.name) + '</div><div class="small muted" id="roomOnline">' + room.member_count + ' عضو</div></div>' +
-      '<div class="spacer"></div><button class="btn btn-ghost" id="leaveRoom">خروج</button></div>' +
+      '<div class="chat-head"><a href="#/rooms" data-link class="icon-btn chat-back" aria-label="رجوع">→</a><span class="avatar sm">' + esc(room.icon) + '</span>' +
+      '<div class="chat-title"><b>' + esc(room.name) + '</b><span class="small muted" id="roomOnline">' + room.member_count + ' عضو</span></div>' +
+      '<button class="chat-leave" id="leaveRoom">خروج</button></div>' +
       '<div class="chat-body" id="chatBody"><div class="row"><span class="spinner"></span></div></div>' +
       '<div class="typing" id="typing"></div>' +
       '<div class="chat-foot"><input class="input" id="msgInput" placeholder="' + t('chat.placeholder') + '" maxlength="2000"><button class="btn btn-primary" id="sendBtn">' + t('chat.send') + '</button></div>' +
@@ -448,11 +480,14 @@
       const mine = m.user_id === state.user.id;
       const who = m.profile || {};
       return '<div class="msg ' + (mine ? 'mine' : '') + '" data-id="' + m.id + '">' + avatarHtml(who, 'sm') +
-        '<div><div class="bubble">' + (!mine ? '<div class="who">' + esc(who.display_name || who.username || 'عضو') + '</div>' : '') + esc(m.body) +
-        '<div class="time">' + timeAgo(m.created_at) + (mine ? ' · <button class="small muted" data-del="' + m.id + '" style="text-decoration:underline">حذف</button>' : ' · <button class="small muted" data-report="' + m.id + '" style="text-decoration:underline">بلاغ</button>') + '</div></div></div></div>';
+        '<div class="msg-col"><div class="bubble">' + (!mine ? '<div class="who">' + esc(who.display_name || who.username || 'عضو') +
+          (who.verified_until && new Date(who.verified_until) > new Date() ? '<span class="p5-vtick">✔</span>' : '') +
+          (who.title ? '<span class="p5-ttick">' + esc(who.title) + '</span>' : '') + '</div>' : '') + esc(m.body) + '</div>' +
+        '<div class="meta"><span class="time">' + timeAgo(m.created_at) + '</span>' +
+        (mine ? '<button class="msg-act" data-del="' + m.id + '">حذف</button>' : '<button class="msg-act" data-report="' + m.id + '">بلاغ</button>') + '</div></div></div>';
     };
     const load = async () => {
-      const { data } = await sb.from('messages').select('id,body,user_id,created_at,profiles(username,display_name,avatar_url)').eq('room_id', room.id).is('deleted_at', null).order('created_at', { ascending: true }).limit(120);
+      const { data } = await sb.from('messages').select('id,body,user_id,created_at,profiles(username,display_name,avatar_url,title,verified_until)').eq('room_id', room.id).is('deleted_at', null).order('created_at', { ascending: true }).limit(120);
       const rows = (data || []).map(m => ({ ...m, profile: m.profiles }));
       body.innerHTML = rows.length ? rows.map(renderMsg).join('') : '<div class="empty"><div class="ico">💬</div><p>لسه مفيش رسايل. ابدأ إنت.</p></div>';
       body.scrollTop = body.scrollHeight;
@@ -463,7 +498,7 @@
     ch.on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter: 'room_id=eq.' + room.id }, async (payload) => {
       const m = payload.new;
       if (m.user_id === state.user.id) return;
-      const { data: p } = await sb.from('profiles').select('username,display_name,avatar_url').eq('id', m.user_id).maybeSingle();
+      const { data: p } = await sb.from('profiles').select('username,display_name,avatar_url,title,verified_until').eq('id', m.user_id).maybeSingle();
       body.insertAdjacentHTML('beforeend', renderMsg({ ...m, profile: p || {} }));
       body.scrollTop = body.scrollHeight;
     });
@@ -575,7 +610,7 @@
 
   /* ---------- groups ---------- */
   routes.groups = async () => {
-    const { data } = await sb.from('rooms').select('*').order('member_count', { ascending: false });
+    const { data } = await sb.from('rooms').select('*').eq('is_active', true).order('member_count', { ascending: false });
     view().innerHTML = '<div class="section-head"><div><h1 class="section-title">' + t('groups.title') + '</h1><p class="section-sub">' + t('groups.sub') + '</p></div></div>' +
       '<div class="groups-grid">' + (data || []).map((r, i) => '<div class="group-card"><span class="tag rank">' + (i + 1) + '</span><span class="ico">' + esc(r.icon) + '</span>' +
         '<div style="min-width:0;flex:1"><p class="group-name">' + esc(r.name) + '</p><div class="group-meta"><span>' + r.member_count + ' عضو</span><span class="tag">' + esc(r.category) + '</span>' + (r.is_premium ? '<span class="tag premium">مميز</span>' : '') + '</div></div>' +
