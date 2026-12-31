@@ -314,6 +314,7 @@ body{padding-bottom:calc(var(--bn-h) + env(safe-area-inset-bottom) + 8px)}
 }
 
 .bn-item>span:last-child{max-width:100%;overflow:hidden;text-overflow:clip}
+body.on-auth #authActions{display:none!important}
 .bn-ico svg{width:20px;height:20px;display:block}
 .bn-grid .bn-ico svg{width:21px;height:21px}
 .icon-btn svg{width:20px;height:20px;display:block}

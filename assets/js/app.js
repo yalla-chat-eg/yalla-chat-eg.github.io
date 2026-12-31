@@ -236,6 +236,7 @@
     const navName = NAVALIAS[raw] || name;
     $$('.bn-item').forEach(a => a.classList.toggle('active', a.dataset.nav === navName || (navName === 'home' && a.dataset.nav === 'home2')));
     $$('.nav a').forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + path));
+    document.body.classList.toggle('on-auth', name === 'login' || name === 'register');
     const fn = routes[name] || routes.home;
     try { await fn({ seg, params }); } catch (e) { console.error(e); view().innerHTML = '<div class="card"><p class="muted">حصل خطأ في تحميل الصفحة.</p></div>'; }
   }
