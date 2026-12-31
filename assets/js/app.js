@@ -198,14 +198,8 @@
     const need = (ids || []).filter((id) => id && !nameColors.has(id));
     if (!need.length) return;
     try {
-      const { data } = await sb.from('user_memberships')
-        .select('user_id,expires_at,memberships(color,sort)')
-        .in('user_id', need).gt('expires_at', new Date().toISOString());
-      (data || []).forEach((r) => {
-        const m = r.memberships; if (!m || !m.color) return;
-        const prev = nameColors.get(r.user_id);
-        if (!prev || (m.sort || 0) >= (prev.sort || 0)) nameColors.set(r.user_id, { color: m.color, sort: m.sort || 0 });
-      });
+      const { data } = await sb.rpc('member_colors');
+      (data || []).forEach((r) => { if (r && r.color) nameColors.set(r.user_id, { color: r.color }); });
       need.forEach((id) => { if (!nameColors.has(id)) nameColors.set(id, null); });
     } catch (e) { need.forEach((id) => nameColors.set(id, null)); }
   }

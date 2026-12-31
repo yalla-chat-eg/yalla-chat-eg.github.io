@@ -92,10 +92,11 @@
     const others = (mem.data || []).filter((x) => x.user_id !== uid());
     const other = others[0] || {};
     const title = conv.data.kind === 'group' ? (conv.data.title || 'مجموعة') : nameOf(other.profiles);
+    if (window.YCNames && other.user_id) await YCNames.load([other.user_id]);
 
     v.innerHTML = '<div class="chat-wrap">' +
       '<div class="chat-head"><a class="icon-btn" href="#/messages" data-link aria-label="رجوع">‹</a>' + avatarHtml(other.profiles || {}, 'sm') +
-      '<div style="flex:1;min-width:0"><b style="font-size:15px">' + esc(title) +
+      '<div style="flex:1;min-width:0"><b style="font-size:15px"' + (window.YCNames && other.user_id ? YCNames.style(other.user_id) : '') + '>' + esc(title) +
       ((other.profiles && other.profiles.title) ? '<span class="p5-ttick">' + esc(other.profiles.title) + '</span>' : '') +
       '</b><div class="small muted">محادثة خاصة</div></div></div>' +
       '<div class="chat-body" id="dmBody"><div class="result"><span class="spinner"></span><span class="small muted">جاري التحميل...</span></div></div>' +
