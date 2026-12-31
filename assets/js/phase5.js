@@ -290,7 +290,7 @@
       grid.innerHTML = list.length ? list.map((p) =>
         '<a class="p5-member" href="#/profile?id=' + p.id + '" data-link>' + av(p, '') +
         (p.role && p.role !== 'user' ? '<span class="role">' + esc(p.role === 'admin' ? 'إدارة' : 'مشرف') + '</span>' : '') +
-        '<div class="nm"' + (window.YCNames ? YCNames.style(p.id) : '') + '>' + esc(p.display_name || p.username || 'عضو') + (p.verified_until && new Date(p.verified_until) > new Date() ? '<span class="p5-vtick">✔</span>' : '') + (p.title ? '<span class="p5-ttick">' + esc(p.title) + '</span>' : '') + '</div>' +
+        '<div class="nm"' + (window.YCNames ? YCNames.style(p.id) : '') + '><span class="nmtxt">' + esc(p.display_name || p.username || 'عضو') + (p.verified_until && new Date(p.verified_until) > new Date() ? '<span class="p5-vtick">✔</span>' : '') + '</span>' + (p.title ? '<span class="p5-ttick">' + esc(p.title) + '</span>' : '') + '</div>' +
         '<div class="st"><span class="p5-dot' + (isOn(p) ? ' on' : '') + '"></span>' + (isOn(p) ? 'متصل' : timeAgo(p.last_seen)) + '</div></a>').join('')
         : '<div class="p5-empty" style="grid-column:1/-1">مفيش نتائج مطابقة.</div>';
       const c = document.getElementById('p5hCount'); if (c) c.textContent = list.length;
@@ -323,6 +323,11 @@
   R.routes.rooms = async () => {
     if (!state.user) { location.hash = '#/login'; return; }
     const rooms = (await sb.from('rooms').select('*').eq('is_active', true).order('member_count', { ascending: false })).data || [];
+    const pstats = {};
+    try { const st = await sb.rpc('room_stats'); (st.data || []).forEach((s) => { pstats[s.room_id] = s; }); } catch (e) { console.warn('room_stats', e); }
+    const pplN = (id) => ((pstats[id] || {}).people || 0);
+    const ppl = (id) => { const n = pplN(id); return n === 0 ? 'لسه محدش شارك' : n === 1 ? 'مشارك واحد' : n === 2 ? 'مشاركان' : n <= 10 ? n + ' مشاركين' : n + ' مشارك'; };
+    rooms.sort((a, b) => pplN(b.id) - pplN(a.id));
     const head = '<div class="p5-rhead">' +
         '<div class="p5-rgroup"><h1>الغرف</h1><span class="p5-rcount">' + rooms.length + '</span>' +
         '<button class="p5-icobtn" id="p5roomsMenu" aria-label="القائمة">' + glyph('menu', 17) + '</button></div>' +
@@ -336,7 +341,7 @@
         '<div class="p5-feat-top"><span class="p5-rk1" title="رقم الغرفة">' + (r.number || 1) + '</span></div>' +
         '<div class="p5-feat-in">' +
           '<div class="p5-feat-name">' + CROWN + '<span>' + esc(r.name) + '</span>' + CROWN + '</div>' +
-          '<div class="p5-feat-meta"><span>الأعضاء: ' + fmt(r.member_count) + '</span>' +
+          '<div class="p5-feat-meta"><span>' + ppl(r.id) + '</span>' +
             '<span>' + (r.is_premium ? 'جروب رسمي' : 'غرفة عامة') + '</span></div>' +
         '</div>' +
         '<a class="p5-feat-store" href="#/store" data-link>المتجر</a></div>';
@@ -346,7 +351,7 @@
         tile(r.name, 'thumb') +
         '<div class="p5-rmid"><div class="nm">' + esc(r.name) +
           (r.is_premium ? '<span class="p5-official">' + CROWN + 'جروب رسمي</span>' : '') + '</div>' +
-          '<div class="mt"><span>الأعضاء: ' + fmt(r.member_count) + '</span><span>رقم الغرفة ' + (r.number || (i + 2)) + '</span></div></div></a>';
+          '<div class="mt"><span>' + ppl(r.id) + '</span><span>رقم الغرفة ' + (r.number || (i + 2)) + '</span></div></div></a>';
 
     if (!rooms.length) {
       v().innerHTML = '<div class="p5">' + head +

@@ -255,6 +255,7 @@
     document.body.classList.toggle('on-auth', name === 'login' || name === 'register');
     const fn = routes[name] || routes.home;
     try { await fn({ seg, params }); } catch (e) { console.error(e); view().innerHTML = '<div class="card"><p class="muted">حصل خطأ في تحميل الصفحة.</p></div>'; }
+    document.body.classList.toggle('has-savebar', !!document.querySelector('#view .st-save'));
   }
   window.addEventListener('hashchange', () => { if (booting) return; $('#mainNav').classList.remove('open'); window.scrollTo({ top: 0 }); render(); });
   document.addEventListener('click', (e) => {
