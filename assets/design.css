@@ -272,8 +272,8 @@ body[dir=rtl] .section-title{letter-spacing:0}
 .stm-label{font-size:13px;font-weight:800;color:var(--text)}
 .stm-card{background:var(--surface-2);border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-bottom:16px}
 .stm-collapse{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;background:none;border:0;color:var(--text);font:inherit;font-weight:800;font-size:14px;padding:15px 16px;cursor:pointer}
-.stm-chev{transition:transform .2s;color:var(--muted);font-size:18px;line-height:1}
-.stm-collapse.closed .stm-chev{transform:rotate(-90deg)}
+.stm-chev{transition:transform .2s;color:var(--muted);font-size:18px;line-height:1;transform:rotate(90deg)}
+.stm-collapse.closed .stm-chev{transform:rotate(0)}
 .stm-body{padding:4px 16px 16px;border-bottom:1px solid var(--line)}
 .stm-avrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0}
 .stm-av{width:86px;height:86px;border-radius:50%;overflow:hidden;background:linear-gradient(135deg,#4C6FFF,#7A4BF0);display:grid;place-items:center;font-weight:900;font-size:28px;color:#fff;border:2px solid rgba(255,255,255,.12);flex:0 0 auto}

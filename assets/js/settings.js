@@ -197,8 +197,8 @@
         '<button class="stm-collapse" id="stmToggle" aria-expanded="true"><span>اختر صورة رمزية</span><span class="stm-chev">‹</span></button>' +
         '<div class="stm-body" id="stmBody">' +
           '<div class="stm-avrow">' +
-            '<label class="stm-pill">' + cam + '<span>اختيار صورة</span><input type="file" accept="image/*,.gif,.webp" id="stAv" hidden></label>' +
             '<div class="stm-av" id="stmAvPrev">' + avInner + '</div>' +
+            '<label class="stm-pill">' + cam + '<span>اختيار صورة</span><input type="file" accept="image/*,.gif,.webp" id="stAv" hidden></label>' +
           '</div>' +
           '<div class="stm-caption">الصورة الرمزية المخصصة</div>' +
         '</div>' +
